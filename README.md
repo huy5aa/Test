@@ -10,23 +10,20 @@
 
 | STT | Họ và Tên | MSSV | Email | Đóng góp |
 |-----|-----------|------|-------|----------|
-| 1 | Nguyễn Văn A | 20IT001 | a@example.com | ... |
-| 2 | Trần Thị B | 20IT002 | b@example.com | ... |
-| 3 | Lê Văn C | 20IT003 | c@example.com | ... |
+| 1 | Nguyễn Văn Hải | B22DCCN270 | a@example.com | ... |
+| 2 | Bùi Vũ Huy | B22DCAT140 | b@example.com | ... |
+| 3 | Vũ Đức Kiên | B22DCDT158 | vuduckien26082k4@gmail.com | ... |
 
-**Tên nhóm:** Nhóm 01 – Lập trình mạng  
-**Chủ đề đã đăng ký:** (…)
+**Tên nhóm:** Nhóm 03 – Lập trình mạng  
+**Chủ đề đã đăng ký:** Encrypted Chat Application
 
 ---
 
 ## 🧠 MÔ TẢ HỆ THỐNG
 
-> Mô tả tổng quan hệ thống mà nhóm triển khai.
+> Xây dựng ứng dụng chat giữa nhiều client thông qua server trung tâm, trong đó: Dữ liệu truyền giữa client và server được mã hóa bằng AES hoặc RSA. Hỗ trợ gửi tin nhắn văn bản, gửi file nhỏ (ảnh, txt). Lưu lịch sử trò chuyện ở phía client hoặc server.
 
-Ví dụ:
-> Hệ thống bao gồm **server** xử lý yêu cầu và **client** gửi yêu cầu đến server qua giao thức HTTP.  
-> Server cung cấp API cho phép tính toán đơn giản hoặc truyền dữ liệu.  
-> Client có thể là chương trình CLI, web hoặc ứng dụng desktop.
+
 
 **Cấu trúc logic tổng quát:**
 ```
