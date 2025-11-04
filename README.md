@@ -11,7 +11,7 @@
 | STT | Họ và Tên | MSSV | Email | Đóng góp |
 |-----|-----------|------|-------|----------|
 | 1 | Nguyễn Văn Hải | B22DCCN270 | thantrym@gmail.com | ... |
-| 2 | Bùi Vũ Huy | B22DCAT140 | b@example.com | ... |
+| 2 | Bùi Vũ Huy | B22DCAT140 | huybv271@gmail.com | ... |
 | 3 | Vũ Đức Kiên | B22DCDT158 | vuduckien26082k4@gmail.com | ... |
 
 **Tên nhóm:** Nhóm 03 – Lập trình mạng  
