@@ -10,24 +10,37 @@
 
 | STT | Họ và Tên | MSSV | Email | Đóng góp |
 |-----|-----------|------|-------|----------|
-| 1 | Nguyễn Văn Hải | B22DCCN270 | a@example.com | ... |
+| 1 | Nguyễn Văn Hải | B22DCCN270 | thantrym@gmail.com | ... |
 | 2 | Bùi Vũ Huy | B22DCAT140 | b@example.com | ... |
 | 3 | Vũ Đức Kiên | B22DCDT158 | vuduckien26082k4@gmail.com | ... |
 
 **Tên nhóm:** Nhóm 03 – Lập trình mạng  
-**Chủ đề đã đăng ký:** Encrypted Chat Application
+**Chủ đề đã đăng ký:** Realtime Web Chat System with Admin Dashboard (Chat over WebSocket)
 
 ---
 
 ## 🧠 MÔ TẢ HỆ THỐNG
 
-> Xây dựng ứng dụng chat giữa nhiều client thông qua server trung tâm, trong đó: Dữ liệu truyền giữa client và server được mã hóa bằng AES hoặc RSA. Hỗ trợ gửi tin nhắn văn bản, gửi file nhỏ (ảnh, txt). Lưu lịch sử trò chuyện ở phía client hoặc server.
-
+> Xây dựng hệ thống chat realtime hoạt động qua WebSocket, cho phép nhiều người dùng trò chuyện trực tiếp thông qua server trung tâm.
+Ứng dụng bao gồm giao diện chat người dùng và bảng quản trị (admin dashboard) hiển thị thông tin realtime về người dùng đang online, log tin nhắn và thống kê hoạt động.
+Các chức năng chính:
+    Người dùng đăng nhập bằng nickname, tham gia phòng chat chung.
+    Gửi và nhận tin nhắn realtime qua kết nối WebSocket.
+    Hệ thống quản lý danh sách người dùng đang online.
+    Dashboard admin hiển thị:
+    Danh sách user đang kết nối.
+    Lịch sử tin nhắn (chat log).
+    Biểu đồ thống kê lưu lượng tin nhắn theo thời gian.
+    (Tuỳ chọn nâng cao) Mã hóa nội dung tin nhắn bằng AES trước khi truyền.
 
 
 **Cấu trúc logic tổng quát:**
 ```
-client  <-->  server  <-->  (database / service nếu có)
+Client (trình duyệt)
+        ⇅   WebSocket
+Server (Express + Socket.IO)
+        ⇅
+Dashboard / Log Storage (JSON file hoặc database)
 ```
 
 **Sơ đồ hệ thống:**
@@ -42,10 +55,12 @@ client  <-->  server  <-->  (database / service nếu có)
 
 | Thành phần | Công nghệ | Ghi chú |
 |------------|-----------|---------|
-| Server | Python 3.11 + Flask | REST API |
-| Client | Node.js 20 + Axios | Giao tiếp HTTP |
-| Database | SQLite | Lưu trữ dữ liệu tạm thời |
-| Triển khai | Docker | (nếu có) |
+| Server | Node.js 20 + Express.js + Socket.IO | Xử lý WebSocket, broadcast tin nhắn, quản lý người dùng |
+| Client (Chat UI) | HTML5 + CSS3 + JavaScript + Socket.IO Client | Giao diện web chat realtime |
+| Admin Dashboard | HTML + JS + Chart.js | Hiển thị log, người online, biểu đồ thống kê |
+| Lưu trữ log | JSON file (chat_log.json) hoặc MongoDB | Ghi lại tin nhắn và sự kiện hệ thống |
+| Triển khai | Docker | Dễ dàng chạy trên môi trường LAN / localhost |
+| Bảo mật (tùy chọn) | AES / JWT | Mã hóa nội dung tin nhắn hoặc xác thực admin |
 
 ---
 
@@ -105,11 +120,26 @@ assignment-network-project/
     ├── .gitignore
     ├── client/
     │   ├── README.md
-    │   └── (client source files...)
+    │   ├── index.html # Trang chat chính
+    |   ├── admin.html # Trang dashboard admin
+    |   ├── js/
+    |   |   └── client.js # Kết nối socket từ client chat
+    |   |   └── admin.js # Nhận dữ liệu realtime cho dashboard
+    |   └── css/
+    |       └── style.css # Giao diện đơn giản
     ├── server/
     │   ├── README.md
-    │   └── (server source files...)
-    └── (các module khác nếu có)
+    │   ├── server.js # điểm khởi chạy chính
+    │   ├── routes/
+    │   │    └── admin.js # API hoặc socket event dành cho dashboard
+    │   ├── utils/
+    |   |   ├── logger.js # Ghi log tin nhắn
+    |   |   └── stats.js # Xử lí thống kê cho dashboard
+    |   └── logs/
+    |       └── chat_log.json # Lưu lịch sử chat
+    └── common/
+        ├── config.js # PORT, SERVER_URL
+        └── encryption.js # Hàm mã hóa AES
 ```
 
 ---
