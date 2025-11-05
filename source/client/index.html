@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Realtime Chat</title>
+    <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body>
+    <aside class="sidebar">
+        <h3>Messages</h3>
+        <div><b>User:</b> <span id="userLabel"></span></div>
+        <h4>ACTIVE USERS (<span id="onlineCount">0</span>)</h4>
+        <ul id="onlineList"></ul>
+    </aside>
+
+    <main class="chat">
+        <header>
+            <h3>General Chat</h3>
+            <small><span id="onlineCountTop">0</span> online</small>
+        </header>
+        <section id="messages"></section>
+        <footer>
+            <input id="msgInput" placeholder="Type a message..." />
+            <button id="sendBtn">➤</button>
+        </footer>
+    </main>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="./js/client.js"></script>
+</body>
+
+</html>
