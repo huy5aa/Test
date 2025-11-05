@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="./css/style.css" />
+</head>
+
+<body>
+    <main class="admin">
+        <h2>Admin Dashboard</h2>
+        <div class="cards">
+            <div class="card">
+                <div class="kpi" id="kpiOnline">0</div>
+                <div class="kpi-label">Users Online</div>
+            </div>
+            <div class="card">
+                <div class="kpi" id="kpiTotal">0</div>
+                <div class="kpi-label">Total Messages</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <h3>Online users</h3>
+                <ul id="adminOnlineList"></ul>
+            </div>
+            <div>
+                <h3>Messages / minute</h3>
+                <canvas id="mpmChart"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./js/admin.js"></script>
+</body>
+
+</html>
