@@ -204,7 +204,7 @@ io.on("connection", (socket) => {
             console.log(`[Server] Room created: ${room}`)
         }
     })
-    
+
     socket.on("room:join", (data) => {
         const user = socketUsers.get(socket.id)
         if (!user) return
@@ -301,4 +301,59 @@ io.on("connection", (socket) => {
         socketUsers.delete(socket.id)
         dmUserStates.delete(socket.id)
     })
+})
+
+
+// Admin Socket.IO namespace
+io.of("/admin").on("connection", (socket) => {
+    const token = socket.handshake.query.token || socket.handshake.headers["x-admin-token"]
+
+    if (token !== config.ADMIN_TOKEN) {
+        console.log("[Admin] Unauthorized connection attempt")
+        socket.disconnect()
+        return
+    }
+
+    console.log("[Admin] Admin connected:", socket.id)
+
+    // Send initial data
+    socket.emit("admin:presence", {
+        onlineCount: socketUsers.size,
+        users: Array.from(socketUsers.values()).map((u) => u.nickname),
+    })
+
+    socket.emit("admin:stats", stats.getStats())
+
+    socket.emit("admin:tail", {
+        lastN: logger.readLastN(20),
+    })
+
+    // Periodic updates
+    const interval = setInterval(() => {
+        socket.emit("admin:presence", {
+            onlineCount: socketUsers.size,
+            users: Array.from(socketUsers.values()).map((u) => u.nickname),
+        })
+
+        socket.emit("admin:stats", stats.getStats())
+    }, 5000)
+
+    socket.on("disconnect", () => {
+        clearInterval(interval)
+        console.log("[Admin] Admin disconnected:", socket.id)
+    })
+})
+
+// Start server
+server.listen(config.PORT, () => {
+    console.log(`\n✨ Realtime Chat Server running on http://localhost:${config.PORT}`)
+    console.log(`📊 Admin Dashboard: http://localhost:${config.PORT}/admin?token=${config.ADMIN_TOKEN}\n`)
+})
+
+process.on("uncaughtException", (error) => {
+    console.error("[Server] Uncaught Exception:", error)
+})
+
+process.on("unhandledRejection", (reason, promise) => {
+    console.error("[Server] Unhandled Rejection at:", promise, "reason:", reason)
 })
