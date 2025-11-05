@@ -1,34 +1,99 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <title>Realtime Chat</title>
-    <link rel="stylesheet" href="./css/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Realtime Chat</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
-
 <body>
-    <aside class="sidebar">
-        <h3>Messages</h3>
-        <div><b>User:</b> <span id="userLabel"></span></div>
-        <h4>ACTIVE USERS (<span id="onlineCount">0</span>)</h4>
-        <ul id="onlineList"></ul>
-    </aside>
+  <div class="container">
+    <div class="chat-header">
+      <h1 id="chat-header-title">Realtime Chat</h1>
+      <div class="header-info">
+        <span id="current-mode" class="current-mode">Group Chat</span>
+        <div class="user-info">
+          <span id="status-indicator" class="status-indicator"></span>
+          <span id="user-name">Not connected</span>
+        </div>
+      </div>
+    </div>
 
-    <main class="chat">
-        <header>
-            <h3>General Chat</h3>
-            <small><span id="onlineCountTop">0</span> online</small>
-        </header>
-        <section id="messages"></section>
-        <footer>
-            <input id="msgInput" placeholder="Type a message..." />
-            <button id="sendBtn">➤</button>
-        </footer>
-    </main>
+    <div class="chat-main">
+      <!-- Mode switcher buttons -->
+      <div class="mode-switcher">
+        <button id="mode-group-btn" class="mode-btn active">Group Chat</button>
+        <button id="mode-dm-btn" class="mode-btn">Private Messages</button>
+      </div>
 
-    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-    <script src="./js/client.js"></script>
+      <!-- Group Chat Sidebar -->
+      <div id="sidebar-main" class="sidebar">
+        <div class="room-section">
+          <h3>Rooms</h3>
+          <button id="create-room-btn" class="btn-secondary">+ Create Room</button>
+          <ul id="rooms-list" class="rooms-list">
+            <li class="room-item active" data-room="global">global</li>
+          </ul>
+        </div>
+
+        <div class="users-section">
+          <h3>Online (<span id="user-count">0</span>)</h3>
+          <ul id="users-list" class="users-list"></ul>
+        </div>
+      </div>
+
+      <!-- Private Messages Sidebar -->
+      <div id="dm-panel-container" class="sidebar" style="display: none;">
+        <div class="dm-panel">
+          <div class="dm-panel-header">
+            <h3>Users Online</h3>
+          </div>
+          <ul id="dm-users-list" class="dm-users-list"></ul>
+        </div>
+      </div>
+
+      <div class="chat-area">
+        <div id="messages-container" class="messages-container"></div>
+
+        <div class="input-area">
+          <div class="commands-help" id="commands-help" style="display: none;">
+            <strong>Commands:</strong>
+            <ul>
+              <li>/rooms - List all rooms</li>
+              <li>/create &lt;room&gt; - Create a room</li>
+              <li>/join &lt;room&gt; - Join a room</li>
+              <li>/leave - Leave current room</li>
+              <li>/users - Open Private Messages</li>
+            </ul>
+          </div>
+          <input
+            type="text"
+            id="message-input"
+            class="message-input"
+            placeholder="Type a message or /help for commands..."
+            autocomplete="off"
+          >
+          <button id="send-btn" class="btn-primary">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="join-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>Join Chat</h2>
+        <input
+          type="text"
+          id="nickname-input"
+          class="input-field"
+          placeholder="Enter your nickname"
+          autocomplete="off"
+        >
+        <button id="join-btn" class="btn-primary">Join</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="/js/client.js"></script>
 </body>
-
 </html>

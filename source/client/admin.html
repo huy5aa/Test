@@ -1,41 +1,55 @@
-<!doctype html>
-<html>
-
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <title>Admin Dashboard</title>
-    <link rel="stylesheet" href="./css/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+<body class="admin-dashboard">
+  <div class="admin-container">
+    <header class="admin-header">
+      <h1>Chat Admin Dashboard</h1>
+      <button id="logout-btn" class="btn-secondary">Logout</button>
+    </header>
 
-<body>
-    <main class="admin">
-        <h2>Admin Dashboard</h2>
-        <div class="cards">
-            <div class="card">
-                <div class="kpi" id="kpiOnline">0</div>
-                <div class="kpi-label">Users Online</div>
-            </div>
-            <div class="card">
-                <div class="kpi" id="kpiTotal">0</div>
-                <div class="kpi-label">Total Messages</div>
-            </div>
+    <div class="admin-main">
+      <div class="stats-section">
+        <div class="stat-card">
+          <h3>Online Users</h3>
+          <p class="stat-number" id="stat-online">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Messages</h3>
+          <p class="stat-number" id="stat-total">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Messages/Min</h3>
+          <p class="stat-number" id="stat-rate">0</p>
+        </div>
+      </div>
+
+      <div class="admin-content">
+        <div class="chart-section">
+          <h3>Message Rate (Last 60s)</h3>
+          <canvas id="chart"></canvas>
         </div>
 
-        <div class="grid">
-            <div>
-                <h3>Online users</h3>
-                <ul id="adminOnlineList"></ul>
-            </div>
-            <div>
-                <h3>Messages / minute</h3>
-                <canvas id="mpmChart"></canvas>
-            </div>
+        <div class="users-section">
+          <h3>Online Users</h3>
+          <ul id="admin-users-list" class="users-list"></ul>
         </div>
-    </main>
+      </div>
 
-    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="./js/admin.js"></script>
+      <div class="logs-section">
+        <h3>Recent Messages (Last 20)</h3>
+        <div id="logs-container" class="logs-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="/js/admin.js"></script>
 </body>
-
 </html>
