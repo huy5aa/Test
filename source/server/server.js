@@ -72,7 +72,7 @@ io.on("connection", (socket) => {
         socket.join(room)
 
         const roomUsers = Array.from(rooms.get(room))
-            .map((id) => socketUsers.get(id) ? .nickname)
+            .map((id) => socketUsers.get(id) ?.nickname)
             .filter(Boolean)
 
         console.log(`[Server] ${nickname} joined room "${room}". Users: ${roomUsers.join(", ")}`)
@@ -219,7 +219,7 @@ io.on("connection", (socket) => {
         if (rooms.has(oldRoom)) {
             rooms.get(oldRoom).delete(socket.id)
             const roomUsers = Array.from(rooms.get(oldRoom))
-                .map((id) => socketUsers.get(id) ? .nickname)
+                .map((id) => socketUsers.get(id) ?.nickname)
                 .filter(Boolean)
 
             io.to(oldRoom).emit("presence:update", {
@@ -239,7 +239,7 @@ io.on("connection", (socket) => {
         user.currentRoom = room
 
         const roomUsers = Array.from(rooms.get(room))
-            .map((id) => socketUsers.get(id) ? .nickname)
+            .map((id) => socketUsers.get(id) ?.nickname)
             .filter(Boolean)
 
         console.log(`[Server] ${user.nickname} switched to room "${room}"`)
@@ -262,7 +262,7 @@ io.on("connection", (socket) => {
         if (rooms.has(room)) {
             rooms.get(room).delete(socket.id)
             const roomUsers = Array.from(rooms.get(room))
-                .map((id) => socketUsers.get(id) ? .nickname)
+                .map((id) => socketUsers.get(id) ?.nickname)
                 .filter(Boolean)
 
             io.to(room).emit("presence:update", {
@@ -276,7 +276,7 @@ io.on("connection", (socket) => {
     socket.on("users:list", () => {
         const users = Array.from(socketUsers.values())
             .map((u) => u.nickname)
-            .filter((u) => u !== socketUsers.get(socket.id) ? .nickname)
+            .filter((u) => u !== socketUsers.get(socket.id) ?.nickname)
         socket.emit("users:list", users)
     })
 
@@ -287,7 +287,7 @@ io.on("connection", (socket) => {
             if (rooms.has(room)) {
                 rooms.get(room).delete(socket.id)
                 const roomUsers = Array.from(rooms.get(room))
-                    .map((id) => socketUsers.get(id) ? .nickname)
+                    .map((id) => socketUsers.get(id) ?.nickname)
                     .filter(Boolean)
 
                 io.to(room).emit("presence:update", {
