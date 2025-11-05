@@ -204,4 +204,101 @@ io.on("connection", (socket) => {
             console.log(`[Server] Room created: ${room}`)
         }
     })
+    
+    socket.on("room:join", (data) => {
+        const user = socketUsers.get(socket.id)
+        if (!user) return
+
+        const {
+            room
+        } = data
+        const oldRoom = user.currentRoom || "global"
+
+        dmUserStates.get(socket.id).inDMWith = null
+
+        if (rooms.has(oldRoom)) {
+            rooms.get(oldRoom).delete(socket.id)
+            const roomUsers = Array.from(rooms.get(oldRoom))
+                .map((id) => socketUsers.get(id) ? .nickname)
+                .filter(Boolean)
+
+            io.to(oldRoom).emit("presence:update", {
+                room: oldRoom,
+                onlineCount: rooms.get(oldRoom).size,
+                users: roomUsers,
+            })
+        }
+
+        if (!rooms.has(room)) {
+            rooms.set(room, new Set())
+        }
+        rooms.get(room).add(socket.id)
+        socket.leave(oldRoom)
+        socket.join(room)
+
+        user.currentRoom = room
+
+        const roomUsers = Array.from(rooms.get(room))
+            .map((id) => socketUsers.get(id) ? .nickname)
+            .filter(Boolean)
+
+        console.log(`[Server] ${user.nickname} switched to room "${room}"`)
+
+        io.to(room).emit("presence:update", {
+            room,
+            onlineCount: rooms.get(room).size,
+            users: roomUsers,
+        })
+    })
+
+    socket.on("room:leave", (data) => {
+        const user = socketUsers.get(socket.id)
+        if (!user) return
+
+        const {
+            room
+        } = data
+
+        if (rooms.has(room)) {
+            rooms.get(room).delete(socket.id)
+            const roomUsers = Array.from(rooms.get(room))
+                .map((id) => socketUsers.get(id) ? .nickname)
+                .filter(Boolean)
+
+            io.to(room).emit("presence:update", {
+                room,
+                onlineCount: rooms.get(room).size,
+                users: roomUsers,
+            })
+        }
+    })
+
+    socket.on("users:list", () => {
+        const users = Array.from(socketUsers.values())
+            .map((u) => u.nickname)
+            .filter((u) => u !== socketUsers.get(socket.id) ? .nickname)
+        socket.emit("users:list", users)
+    })
+
+    socket.on("disconnect", () => {
+        const user = socketUsers.get(socket.id)
+        if (user) {
+            const room = user.currentRoom || "global"
+            if (rooms.has(room)) {
+                rooms.get(room).delete(socket.id)
+                const roomUsers = Array.from(rooms.get(room))
+                    .map((id) => socketUsers.get(id) ? .nickname)
+                    .filter(Boolean)
+
+                io.to(room).emit("presence:update", {
+                    room,
+                    onlineCount: rooms.get(room).size,
+                    users: roomUsers,
+                })
+            }
+            console.log(`[Server] ${user.nickname} disconnected`)
+        }
+        socketUsers.delete(socket.id)
+        dmUserStates.delete(socket.id)
+    })
 })
