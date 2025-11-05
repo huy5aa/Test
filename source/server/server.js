@@ -1,98 +1,207 @@
-const path = require("path");
-const express = require("express");
-const http = require("http");
-const {
-    Server
-} = require("socket.io");
-const adminRoutes = require("./routes/admin");
-const {
-    appendMessage
-} = require("./utils/logger");
-const {
-    messagesPerMinute
-} = require("./utils/stats");
-const {
-    PORT,
-    HOST
-} = require("../common/config");
+// Main server with Socket.IO and Express
+const express = require("express")
+const http = require("http")
+const socketIO = require("socket.io")
+const path = require("path")
+const config = require("../common/config")
+const encryption = require("../common/encryption")
+const adminRoutes = require("./routes/admin")
+const logger = require("./utils/logger")
+const stats = require("./utils/stats")
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
+const app = express()
+const server = http.createServer(app)
+const io = socketIO(server, {
     cors: {
-        origin: "*"
+        origin: "*",
+        methods: ["GET", "POST"],
+    },
+})
+
+// Middleware
+app.use(express.json())
+app.use(express.static(path.join(__dirname, "../client")))
+app.use("/admin/api", adminRoutes)
+
+// Routes
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "../client/index.html"))
+})
+
+app.get("/admin", (req, res) => {
+    const token = req.query.token || req.get("x-admin-token")
+    if (token !== config.ADMIN_TOKEN) {
+        return res.status(401).send("Unauthorized")
     }
-});
+    res.sendFile(path.join(__dirname, "../client/admin.html"))
+})
 
-// phục vụ client tĩnh
-const clientDir = path.join(__dirname, "..", "client");
-app.use(express.static(clientDir));
-app.use("/admin/api", adminRoutes);
+app.get("/health", (req, res) => {
+    res.json({
+        status: "ok"
+    })
+})
 
-// dữ liệu runtime
-const onlineUsers = new Map(); // socketId -> nickname
-const messages = []; // { user, text, timestamp }
+// Socket.IO: Regular chat namespace
+const rooms = new Map() // Map<room, Set<socketId>>
+const socketUsers = new Map() // Map<socketId, {nickname, currentRoom}>
+const privateChats = new Map() // Map<conversationId, {messages: [], participants: Set}>
+const dmUserStates = new Map() // Map<socketId, {inDMWith: null}> to track if user is in DM mode
 
-// namespace cho admin (tách kênh)
-const ioAdmin = io.of("/admin");
-
-// socket cho client
 io.on("connection", (socket) => {
-    console.log("client connected:", socket.id);
+    console.log(`[Server] User connected: ${socket.id}`)
 
-    socket.on("join", (nickname) => {
-        onlineUsers.set(socket.id, String(nickname || "guest"));
-        io.emit("onlineUsers", Array.from(onlineUsers.values()));
-    });
+    socket.on("user:join", (data) => {
+        const {
+            nickname
+        } = data
+        const room = data.room || "global"
 
-    socket.on("chatMessage", (payload) => {
-        const user = onlineUsers.get(socket.id) || "guest";
-        const msg = {
-            user,
-            text: String(payload ?.text || ""),
-            timestamp: new Date().toISOString()
-        };
-        messages.push(msg);
-        appendMessage(msg);
-        io.emit("message", msg);
-    });
+        socketUsers.set(socket.id, {
+            nickname,
+            currentRoom: room
+        })
+        dmUserStates.set(socket.id, {
+            inDMWith: null
+        })
 
-    socket.on("disconnect", () => {
-        onlineUsers.delete(socket.id);
-        io.emit("onlineUsers", Array.from(onlineUsers.values()));
-        console.log("client disconnected:", socket.id);
-    });
-});
+        if (!rooms.has(room)) {
+            rooms.set(room, new Set())
+        }
+        rooms.get(room).add(socket.id)
+        socket.join(room)
 
-// admin dashboard realtime
-ioAdmin.on("connection", (socket) => {
-    console.log("admin connected:", socket.id);
-    // gửi dữ liệu ban đầu
-    socket.emit("snapshot", {
-        online: Array.from(onlineUsers.values()),
-        totalMessages: messages.length,
-        mpm: messagesPerMinute(messages, 12)
-    });
+        const roomUsers = Array.from(rooms.get(room))
+            .map((id) => socketUsers.get(id) ? .nickname)
+            .filter(Boolean)
 
-    // cập nhật định kỳ 2 giây/lần
-    const timer = setInterval(() => {
-        socket.emit("stats", {
-            online: Array.from(onlineUsers.values()),
-            totalMessages: messages.length,
-            mpm: messagesPerMinute(messages, 12)
-        });
-    }, 2000);
+        console.log(`[Server] ${nickname} joined room "${room}". Users: ${roomUsers.join(", ")}`)
 
-    socket.on("disconnect", () => {
-        clearInterval(timer);
-        console.log("admin disconnected:", socket.id);
-    });
-});
+        io.to(room).emit("presence:update", {
+            room,
+            onlineCount: rooms.get(room).size,
+            users: roomUsers,
+        })
+    })
 
-// route tiện lợi
-app.get("/", (_, res) => res.sendFile(path.join(clientDir, "index.html")));
-app.get("/admin", (_, res) => res.sendFile(path.join(clientDir, "admin.html")));
+    socket.on("chat:message", (data) => {
+        const user = socketUsers.get(socket.id)
+        if (!user) return
 
-server.listen(PORT, HOST, () => {
-    console.log(`Server running at http://${HOST}:${PORT}`);
-});
+        const {
+            text
+        } = data
+        const room = user.currentRoom || "global"
+        const ts = new Date().toISOString()
+
+        stats.recordMessage()
+
+        const message = {
+            room,
+            nickname: user.nickname,
+            text,
+            ts,
+        }
+
+        logger.appendMessage(message)
+        console.log(`[${room}] ${user.nickname}: ${text}`)
+
+        io.to(room).emit("chat:message", message)
+    })
+
+    socket.on("dm:send", (data) => {
+        const sender = socketUsers.get(socket.id)
+        if (!sender) return
+
+        const {
+            toUser,
+            message
+        } = data
+        const ts = new Date().toISOString()
+        const conversationId = [sender.nickname, toUser].sort().join("__")
+
+        // Find recipient socket ID
+        let recipientSocketId = null
+        for (const [id, user] of socketUsers.entries()) {
+            if (user.nickname === toUser) {
+                recipientSocketId = id
+                break
+            }
+        }
+
+        if (!recipientSocketId) {
+            socket.emit("dm:error", {
+                message: `${toUser} is not online`,
+            })
+            return
+        }
+
+        // Store message in private chat history
+        if (!privateChats.has(conversationId)) {
+            privateChats.set(conversationId, {
+                messages: [],
+                participants: new Set([sender.nickname, toUser]),
+            })
+        }
+
+        const dmMessage = {
+            conversationId,
+            from: sender.nickname,
+            to: toUser,
+            message,
+            ts,
+        }
+
+        privateChats.get(conversationId).messages.push(dmMessage)
+
+        io.to(recipientSocketId).emit("dm:receive", {
+            ...dmMessage,
+            isOwn: false,
+        })
+
+        socket.emit("dm:receive", {
+            ...dmMessage,
+            isOwn: true,
+        })
+
+        stats.recordMessage()
+        logger.appendMessage({
+            type: "dm",
+            from: sender.nickname,
+            to: toUser,
+            text: message,
+            ts,
+        })
+
+        console.log(`[DM] ${sender.nickname} -> ${toUser}: ${message} (Private)`)
+    })
+
+    socket.on("mode:switchToGroup", (data) => {
+        const user = socketUsers.get(socket.id)
+        if (!user) return
+
+        dmUserStates.get(socket.id).inDMWith = null
+        console.log(`[Server] ${user.nickname} switched to Group Chat mode`)
+    })
+
+    socket.on("mode:switchToDM", (data) => {
+        const user = socketUsers.get(socket.id)
+        if (!user) return
+
+        const {
+            toUser
+        } = data
+        dmUserStates.get(socket.id).inDMWith = toUser
+        console.log(`[Server] ${user.nickname} switched to DM mode with ${toUser}`)
+    })
+
+    socket.on("room:create", (data) => {
+        const {
+            room
+        } = data
+        if (!rooms.has(room)) {
+            rooms.set(room, new Set())
+            console.log(`[Server] Room created: ${room}`)
+        }
+    })
+})

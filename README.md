@@ -59,7 +59,6 @@ Dashboard / Log Storage (JSON file hoặc database)
 | Client (Chat UI) | HTML5 + CSS3 + JavaScript + Socket.IO Client | Giao diện web chat realtime |
 | Admin Dashboard | HTML + JS + Chart.js | Hiển thị log, người online, biểu đồ thống kê |
 | Lưu trữ log | JSON file (chat_log.json) hoặc MongoDB | Ghi lại tin nhắn và sự kiện hệ thống |
-| Triển khai | Docker | Dễ dàng chạy trên môi trường LAN / localhost |
 | Bảo mật (tùy chọn) | AES / JWT | Mã hóa nội dung tin nhắn hoặc xác thực admin |
 
 ---
@@ -75,19 +74,29 @@ cd assignment-network-project
 ### 2. Chạy server
 ```bash
 cd source/server
-# Các lệnh để khởi động server
+npm init -y
+npm install express socket.io chart.js
+node server.js
 ```
 
 ### 3. Chạy client
 ```bash
 cd source/client
-# Các lệnh để khởi động client
+# Không cần khởi động riêng client vì Express server đã tự phục vụ giao diện web
 ```
 
 ### 4. Kiểm thử nhanh
-```bash
-# Các lệnh test
-```
+Chat realtime
+        Gửi tin nhắn từ một tab → tin sẽ xuất hiện ngay lập tức ở các tab khác.
+        Danh sách người online cập nhật realtime khi có người vào/thoát.
+Dashboard admin
+        Mở http://localhost:3000/admin để xem:
+        Tổng số tin nhắn gửi đi.
+        Số người đang online.
+        Biểu đồ thống kê tin nhắn theo thời gian (Chart.js cập nhật realtime).
+Log lưu trữ
+        Mở file source/server/logs/chat_log.json
+
 
 ---
 
@@ -95,8 +104,10 @@ cd source/client
 
 | Endpoint | Protocol | Method | Input | Output |
 |----------|----------|--------|-------|--------|
-| `/health` | HTTP/1.1 | GET | — | `{"status": "ok"}` |
-| `/compute` | HTTP/1.1 | POST | `{"task":"sum","payload":[1,2,3]}` | `{"result":6}` |
+| / | HTTP/1.1 | GET |  | Giao diện web chat (index.html) |
+| /admin | HTTP/1.1 | POST | — | Giao diện dashboard (admin.html) |
+| /admin/api/logs | HTTP/1.1 | POST | — | JSON danh sách log tin nhắn |
+| /health | HTTP/1.1 | POST | — | {"status": "ok"} |
 
 ---
 
