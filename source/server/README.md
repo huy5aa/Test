@@ -17,29 +17,23 @@ Server chịu trách nhiệm:
 
 | Thành phần | Công nghệ |
 |------------|-----------|
-| Ngôn ngữ | Python / Node.js / Java / ... |
-| Framework | Flask / Express / Spring Boot / ... |
-| Database | SQLite / MySQL / ... (nếu có) |
-
+| Ngôn ngữ | Node.js (JavaScript runtime) |
+| Framework | Express.js – dùng để tạo web server và REST API |
+| Thư viện realtime | Socket.IO – hỗ trợ giao tiếp hai chiều giữa client và server |
+| Cơ sở dữ liệu / Lưu trữ | File JSON (log tin nhắn, thống kê) |
 ---
 
 ## 🚀 HƯỚNG DẪN CHẠY
 
 ### Cài đặt
 ```bash
-# Ví dụ với Python
-pip install -r requirements.txt
-
-# Hoặc với Node.js
-npm install
+npm install socket.io chart.js express
 ```
 
 ### Khởi động server
 ```bash
-# Ví dụ
-python app.py
-# hoặc
-node server.js
+cd source/server
+npm start
 ```
 
 Server chạy tại: `http://localhost:8080`
@@ -51,7 +45,10 @@ Server chạy tại: `http://localhost:8080`
 | Endpoint | Method | Input | Output |
 |----------|--------|-------|--------|
 | `/health` | GET | — | `{"status":"ok"}` |
-| `/api/...` | POST | `{...}` | `{...}` |
+| `/logs` | GET | — | `[{"sender":"A","receiver":"B","message":"Hi","timestamp":"2025-11-05T12:00:00Z"}, ...]` |
+| `/stats` | GET | — | `{"usersOnline":5,"activeRooms":3,"totalMessages":42}` |
+| `/api/message` | POST | `{"sender":"user1","room":"general","message":"Hello"}` | `{"status":"sent","timestamp":"..."}` |
+| `/api/direct` | POST | `{"from":"user1","to":"user2","message":"Hi"}` | `{"status":"sent"}` |
 
 > **Lưu ý:** Bổ sung các endpoint của nhóm vào bảng trên.
 
@@ -61,12 +58,15 @@ Server chạy tại: `http://localhost:8080`
 ```
 server/
 ├── README.md
-├── app.py (hoặc server.js)
-├── requirements.txt (hoặc package.json)
+├── server.js # điểm khởi chạy chính
 ├── routes/
-│   └── ...
-└── utils/
-    └── ...
+│   └── admin.js # API hoặc socket event dành cho dashboard
+├── utils/
+|   ├── e2e.test.mjs
+|   ├── logger.js # Ghi log tin nhắn
+|   └── stats.js # Xử lí thống kê cho dashboard
+└── logs/
+    └── chat_log.json # Lưu lịch sử chat
 ```
 
 ---
@@ -74,7 +74,9 @@ server/
 ## 🧪 TEST
 ```bash
 # Test API bằng curl
-curl http://localhost:8080/health
+curl http://localhost:3000/health
+curl http://localhost:3000/logs
+curl http://localhost:3000/stats
 ```
 
 ---
