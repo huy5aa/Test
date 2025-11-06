@@ -1,6 +1,6 @@
 # BÀI TẬP LỚN: LẬP TRÌNH MẠNG  
 
-## [Tên dự án của nhóm]
+## [Realtime Web Chat System with Admin Dashboard (Chat over WebSocket)]
 
 > 📘 *Mẫu README này là khung hướng dẫn. Sinh viên chỉ cần điền thông tin của nhóm và nội dung dự án theo từng mục.*
 
