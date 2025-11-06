@@ -11,8 +11,8 @@
 | STT | Họ và Tên | MSSV | Email | Đóng góp |
 |-----|-----------|------|-------|----------|
 | 1 | Nguyễn Văn Hải | B22DCCN270 | thantrym@gmail.com | Server logic + Room/DM handler|
-| 2 | Bùi Vũ Huy | B22DCAT140 | huybv271@gmail.com |Client UI + DM UI + Socket client|
-| 3 | Vũ Đức Kiên | B22DCDT158 | vuduckien26082k4@gmail.com |Logging + Stats + Admin|
+| 2 | Bùi Vũ Huy | B22DCAT140 | huybv271@gmail.com |Client UI + DM UI + Socket client + Admin|
+| 3 | Vũ Đức Kiên | B22DCDT158 | vuduckien26082k4@gmail.com |Logging + Stats|
 
 **Tên nhóm:** Nhóm 03 – Lập trình mạng  
 **Chủ đề đã đăng ký:** Realtime Web Chat System with Admin Dashboard (Chat over WebSocket)
